@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - EventMaster</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles2.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-calendar-star"></i>
+                <span>EventMaster</span>
+            </div>
+            <div class="nav-menu">
+                <a href="home.html" class="nav-link">Home</a>
+                <a href="cart.html" class="nav-link active">
+                    <i class="fas fa-shopping-cart"></i> Cart
+                </a>
+            </div>
+            <div class="nav-buttons">
+                <span class="user-greeting" id="userGreeting">Welcome!</span>
+                <button class="btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <section class="page-header">
+            <div class="container">
+                <button class="btn-back" onclick="location.href='catering.html'">
+                    <i class="fas fa-arrow-left"></i> Back to Catering
+                </button>
+                <h1 class="page-title">Your Event Summary</h1>
+                <p class="page-subtitle">Review your selections and proceed to checkout</p>
+            </div>
+        </section>
+
+        <section class="cart-section">
+            <div class="container">
+                <div class="cart-layout">
+                    <div class="cart-items">
+                        <!-- Event Type -->
+                        <div class="cart-card">
+                            <div class="cart-card-header">
+                                <h3><i class="fas fa-calendar-check"></i> Event Details</h3>
+                            </div>
+                            <div class="cart-card-body">
+                                <div class="cart-item">
+                                    <div class="item-info">
+                                        <i class="fas fa-star"></i>
+                                        <div>
+                                            <h4>Event Type</h4>
+                                            <p id="eventTypeDisplay">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Theme -->
+                        <div class="cart-card">
+                            <div class="cart-card-header">
+                                <h3><i class="fas fa-palette"></i> Selected Theme</h3>
+                            </div>
+                            <div class="cart-card-body" id="themeSection">
+                                <!-- Theme details will be loaded here -->
+                            </div>
+                        </div>
+
+                        <!-- Catering -->
+                        <div class="cart-card">
+                            <div class="cart-card-header">
+                                <h3><i class="fas fa-utensils"></i> Catering Selection</h3>
+                            </div>
+                            <div class="cart-card-body">
+                                <div class="guest-info">
+                                    <i class="fas fa-users"></i>
+                                    <span>Number of Guests: <strong id="guestCountDisplay">0</strong></span>
+                                </div>
+                                <div class="catering-items" id="cateringItems">
+                                    <!-- Catering items will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Sidebar -->
+                    <div class="cart-summary">
+                        <div class="summary-card">
+                            <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+                            <div class="summary-items">
+                                <div class="summary-row">
+                                    <span>Theme Cost</span>
+                                    <span id="themeCost">₹0</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Catering Cost</span>
+                                    <span id="cateringCost">₹0</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Service Charges (10%)</span>
+                                    <span id="serviceCharges">₹0</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>GST (18%)</span>
+                                    <span id="gstAmount">₹0</span>
+                                </div>
+                                <div class="summary-divider"></div>
+                                <div class="summary-row total">
+                                    <span>Total Amount</span>
+                                    <span id="totalAmount">₹0</span>
+                                </div>
+                            </div>
+                            <button class="btn-checkout" onclick="location.href='feedback.html'">
+                                <i class="fas fa-check-circle"></i> Proceed to Feedback
+                            </button>
+                            <button class="btn-secondary-full" onclick="location.href='home.html'">
+                                <i class="fas fa-plus"></i> Add More Items
+                            </button>
+                        </div>
+
+                        <div class="summary-card info-card">
+                            <h4><i class="fas fa-info-circle"></i> Important Information</h4>
+                            <ul>
+                                <li>All prices are inclusive of taxes</li>
+                                <li>Advance payment required for booking</li>
+                                <li>Cancellation charges may apply</li>
+                                <li>Final guest count can be adjusted 7 days before event</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 EventMaster. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Check if user is logged in
+        if (!localStorage.getItem('isLoggedIn')) {
+            window.location.href = 'index.html';
+        }
+
+        const userName = localStorage.getItem('userName') || 'Guest';
+        document.getElementById('userGreeting').textContent = `Welcome, ${userName}!`;
+
+        // Load cart data
+        const cart = JSON.parse(localStorage.getItem('eventCart')) || {};
+
+        // Display event type
+        if (cart.eventType) {
+            document.getElementById('eventTypeDisplay').textContent = 
+                cart.eventType.charAt(0).toUpperCase() + cart.eventType.slice(1).replace('-', ' ');
+        }
+
+        // Display theme
+        let themeCost = 0;
+        if (cart.theme) {
+            themeCost = cart.theme.price;
+            document.getElementById('themeSection').innerHTML = `
+                <div class="cart-item">
+                    <div class="item-info">
+                        <i class="fas fa-palette"></i>
+                        <div>
+                            <h4>${cart.theme.name}</h4>
+                            <p>Premium event decoration and setup</p>
+                        </div>
+                    </div>
+                    <div class="item-price">₹${themeCost.toLocaleString()}</div>
+                </div>
+            `;
+        } else {
+            document.getElementById('themeSection').innerHTML = `
+                <p class="empty-message">No theme selected</p>
+            `;
+        }
+
+        // Display catering
+        let cateringCost = 0;
+        if (cart.catering && cart.catering.items && cart.catering.items.length > 0) {
+            const guestCount = cart.catering.guestCount || 50;
+            document.getElementById('guestCountDisplay').textContent = guestCount;
+            
+            const cateringHTML = cart.catering.items.map(item => {
+                const itemTotal = item.price * guestCount;
+                cateringCost += itemTotal;
+                return `
+                    <div class="catering-item">
+                        <div class="item-details">
+                            <h4>${item.name}</h4>
+                            <p>₹${item.price} × ${guestCount} guests</p>
+                        </div>
+                        <div class="item-total">₹${itemTotal.toLocaleString()}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('cateringItems').innerHTML = cateringHTML;
+        } else {
+            document.getElementById('guestCountDisplay').textContent = '0';
+            document.getElementById('cateringItems').innerHTML = `
+                <p class="empty-message">No catering items selected</p>
+            `;
+        }
+
+        // Calculate totals
+        const subtotal = themeCost + cateringCost;
+        const serviceCharges = subtotal * 0.10;
+        const gstAmount = (subtotal + serviceCharges) * 0.18;
+        const totalAmount = subtotal + serviceCharges + gstAmount;
+
+        // Display summary
+        document.getElementById('themeCost').textContent = `₹${themeCost.toLocaleString()}`;
+        document.getElementById('cateringCost').textContent = `₹${cateringCost.toLocaleString()}`;
+        document.getElementById('serviceCharges').textContent = `₹${Math.round(serviceCharges).toLocaleString()}`;
+        document.getElementById('gstAmount').textContent = `₹${Math.round(gstAmount).toLocaleString()}`;
+        document.getElementById('totalAmount').textContent = `₹${Math.round(totalAmount).toLocaleString()}`;
+
+        // Save total to localStorage for feedback page
+        cart.totalAmount = Math.round(totalAmount);
+        localStorage.setItem('eventCart', JSON.stringify(cart));
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('eventCart');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

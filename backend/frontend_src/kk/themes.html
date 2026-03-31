@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Theme - EventMaster</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-calendar-star"></i>
+                <span>EventMaster</span>
+            </div>
+            <div class="nav-menu">
+                <a href="home.html" class="nav-link">Home</a>
+                <a href="cart.html" class="nav-link">
+                    <i class="fas fa-shopping-cart"></i> Cart
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </a>
+            </div>
+            <div class="nav-buttons">
+                <span class="user-greeting" id="userGreeting">Welcome!</span>
+                <button class="btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <section class="page-header">
+            <div class="container">
+                <button class="btn-back" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h1 class="page-title">Select Your Event Theme</h1>
+                <p class="page-subtitle" id="eventTypeDisplay"></p>
+            </div>
+        </section>
+
+        <section class="themes-section">
+            <div class="container">
+                <div class="themes-grid" id="themesGrid">
+                    <!-- Themes will be loaded dynamically -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 EventMaster. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Check if user is logged in
+        if (!localStorage.getItem('isLoggedIn')) {
+            window.location.href = 'index.html';
+        }
+
+        const userName = localStorage.getItem('userName') || 'Guest';
+        document.getElementById('userGreeting').textContent = `Welcome, ${userName}!`;
+
+        // Get selected event type
+        const cart = JSON.parse(localStorage.getItem('eventCart')) || {};
+        const eventType = cart.eventType || 'custom';
+        
+        document.getElementById('eventTypeDisplay').textContent = `Choose the perfect theme for your ${eventType.replace('-', ' ')} event`;
+
+        // Theme data
+        const themes = {
+            birthday: [
+                { id: 'princess', name: 'Princess Theme', price: 15000, icon: 'fa-crown', description: 'Magical princess decorations with pink and gold' },
+                { id: 'superhero', name: 'Superhero Theme', price: 18000, icon: 'fa-mask', description: 'Action-packed superhero decorations' },
+                { id: 'unicorn', name: 'Unicorn Theme', price: 16000, icon: 'fa-horse', description: 'Colorful unicorn wonderland' },
+                { id: 'tropical', name: 'Tropical Paradise', price: 20000, icon: 'fa-umbrella-beach', description: 'Beach vibes with tropical decorations' },
+                { id: 'vintage', name: 'Vintage Classic', price: 17000, icon: 'fa-clock', description: 'Elegant vintage style decorations' },
+                { id: 'custom-birthday', name: 'Custom Theme', price: 0, icon: 'fa-palette', description: 'Design your own unique theme' }
+            ],
+            wedding: [
+                { id: 'royal', name: 'Royal Wedding', price: 150000, icon: 'fa-chess-king', description: 'Luxurious royal palace theme' },
+                { id: 'garden', name: 'Garden Wedding', price: 120000, icon: 'fa-leaf', description: 'Beautiful outdoor garden setup' },
+                { id: 'beach', name: 'Beach Wedding', price: 130000, icon: 'fa-water', description: 'Romantic beach ceremony' },
+                { id: 'rustic', name: 'Rustic Charm', price: 110000, icon: 'fa-barn', description: 'Countryside rustic elegance' },
+                { id: 'modern', name: 'Modern Minimalist', price: 140000, icon: 'fa-gem', description: 'Contemporary and sleek design' },
+                { id: 'custom-wedding', name: 'Custom Theme', price: 0, icon: 'fa-palette', description: 'Personalize every detail' }
+            ],
+            corporate: [
+                { id: 'professional', name: 'Professional', price: 50000, icon: 'fa-building', description: 'Formal corporate setting' },
+                { id: 'tech', name: 'Tech Conference', price: 60000, icon: 'fa-laptop', description: 'Modern tech-themed setup' },
+                { id: 'networking', name: 'Networking Event', price: 45000, icon: 'fa-handshake', description: 'Interactive networking space' },
+                { id: 'gala', name: 'Corporate Gala', price: 80000, icon: 'fa-champagne-glasses', description: 'Elegant gala evening' },
+                { id: 'custom-corporate', name: 'Custom Theme', price: 0, icon: 'fa-palette', description: 'Tailored to your brand' }
+            ],
+            default: [
+                { id: 'elegant', name: 'Elegant Classic', price: 25000, icon: 'fa-star', description: 'Timeless elegant decorations' },
+                { id: 'colorful', name: 'Colorful Celebration', price: 22000, icon: 'fa-rainbow', description: 'Vibrant and cheerful theme' },
+                { id: 'minimalist', name: 'Minimalist Modern', price: 20000, icon: 'fa-circle', description: 'Clean and simple design' },
+                { id: 'luxury', name: 'Luxury Premium', price: 35000, icon: 'fa-diamond', description: 'High-end luxury decorations' },
+                { id: 'custom-default', name: 'Custom Theme', price: 0, icon: 'fa-palette', description: 'Create your own theme' }
+            ]
+        };
+
+        // Load themes based on event type
+        function loadThemes() {
+            const themesGrid = document.getElementById('themesGrid');
+            const eventThemes = themes[eventType] || themes.default;
+            
+            themesGrid.innerHTML = eventThemes.map(theme => `
+                <div class="theme-card ${theme.price === 0 ? 'custom-theme' : ''}" onclick="selectTheme('${theme.id}', '${theme.name}', ${theme.price})">
+                    <div class="theme-icon">
+                        <i class="fas ${theme.icon}"></i>
+                    </div>
+                    <h3>${theme.name}</h3>
+                    <p>${theme.description}</p>
+                    <div class="theme-price">
+                        ${theme.price > 0 ? `₹${theme.price.toLocaleString()}` : 'Custom Pricing'}
+                    </div>
+                    <button class="btn-card">Select Theme</button>
+                </div>
+            `).join('');
+        }
+
+        function selectTheme(themeId, themeName, themePrice) {
+            const cart = JSON.parse(localStorage.getItem('eventCart')) || {};
+            cart.theme = {
+                id: themeId,
+                name: themeName,
+                price: themePrice
+            };
+            localStorage.setItem('eventCart', JSON.stringify(cart));
+            
+            // Redirect to catering page
+            window.location.href = 'catering.html';
+        }
+
+        function updateCartBadge() {
+            const cart = JSON.parse(localStorage.getItem('eventCart')) || {};
+            let itemCount = 0;
+            if (cart.theme) itemCount++;
+            if (cart.catering && cart.catering.items) itemCount += cart.catering.items.length;
+            document.getElementById('cartBadge').textContent = itemCount;
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userName');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('eventCart');
+            window.location.href = 'index.html';
+        }
+
+        loadThemes();
+        updateCartBadge();
+    </script>
+</body>
+</html>

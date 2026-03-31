@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catering - EventMaster</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-calendar-star"></i>
+                <span>EventMaster</span>
+            </div>
+            <div class="nav-menu">
+                <a href="home.html" class="nav-link">Home</a>
+                <a href="cart.html" class="nav-link">
+                    <i class="fas fa-shopping-cart"></i> Cart
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </a>
+            </div>
+            <div class="nav-buttons">
+                <span class="user-greeting" id="userGreeting">Welcome!</span>
+                <button class="btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <section class="page-header">
+            <div class="container">
+                <button class="btn-back" onclick="history.back()">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+                <h1 class="page-title">Select Your Catering Options</h1>
+                <p class="page-subtitle">Choose from our diverse menu categories</p>
+            </div>
+        </section>
+
+        <section class="guest-section">
+            <div class="container">
+                <div class="guest-input-card">
+                    <label for="guestCount">
+                        <i class="fas fa-users"></i> Number of Guests
+                    </label>
+                    <input type="number" id="guestCount" min="1" value="50" placeholder="Enter number of guests">
+                    <button class="btn-primary" onclick="updateGuestCount()">Update</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="catering-section">
+            <div class="container">
+                <div class="cuisine-tabs">
+                    <button class="tab-btn active" onclick="showCuisine('indian')">
+                        <i class="fas fa-pepper-hot"></i> Indian
+                    </button>
+                    <button class="tab-btn" onclick="showCuisine('italian')">
+                        <i class="fas fa-pizza-slice"></i> Italian
+                    </button>
+                    <button class="tab-btn" onclick="showCuisine('chinese')">
+                        <i class="fas fa-bowl-rice"></i> Chinese
+                    </button>
+                    <button class="tab-btn" onclick="showCuisine('continental')">
+                        <i class="fas fa-utensils"></i> Continental
+                    </button>
+                    <button class="tab-btn" onclick="showCuisine('desserts')">
+                        <i class="fas fa-ice-cream"></i> Desserts
+                    </button>
+                </div>
+
+                <!-- Indian Cuisine -->
+                <div class="cuisine-content active" id="indian">
+                    <h2 class="cuisine-title">Indian Cuisine</h2>
+                    
+                    <div class="food-category">
+                        <h3 class="category-title">
+                            <i class="fas fa-leaf"></i> Vegetarian
+                        </h3>
+                        <div class="food-grid" id="indianVeg"></div>
+                    </div>
+
+                    <div class="food-category">
+                        <h3 class="category-title">
+                            <i class="fas fa-drumstick-bite"></i> Non-Vegetarian
+                        </h3>
+                        <div class="food-grid" id="indianNonVeg"></div>
+                    </div>
+
+                    <div class="food-category">
+                        <h3 class="category-title">
+                            <i class="fas fa-candy-cane"></i> Sweets
+                        </h3>
+                        <div class="food-grid" id="indianSweets"></div>
+                    </div>
+                </div>
+
+                <!-- Italian Cuisine -->
+                <div class="cuisine-content" id="italian">
+                    <h2 class="cuisine-title">Italian Cuisine</h2>
+                    <div class="food-grid" id="italianFood"></div>
+                </div>
+
+                <!-- Chinese Cuisine -->
+                <div class="cuisine-content" id="chinese">
+                    <h2 class="cuisine-title">Chinese Cuisine</h2>
+                    
+                    <div class="food-category">
+                        <h3 class="category-title">
+                            <i class="fas fa-leaf"></i> Vegetarian
+                        </h3>
+                        <div class="food-grid" id="chineseVeg"></div>
+                    </div>
+
+                    <div class="food-category">
+                        <h3 class="category-title">
+                            <i class="fas fa-drumstick-bite"></i> Non-Vegetarian
+                        </h3>
+                        <div class="food-grid" id="chineseNonVeg"></div>
+                    </div>
+                </div>
+
+                <!-- Continental Cuisine -->
+                <div class="cuisine-content" id="continental">
+                    <h2 class="cuisine-title">Continental Cuisine</h2>
+                    <div class="food-grid" id="continentalFood"></div>
+                </div>
+
+                <!-- Desserts -->
+                <div class="cuisine-content" id="desserts">
+                    <h2 class="cuisine-title">Desserts & Beverages</h2>
+                    <div class="food-grid" id="dessertsFood"></div>
+                </div>
+
+                <div class="catering-actions">
+                    <button class="btn-large btn-primary" onclick="proceedToCart()">
+                        <i class="fas fa-shopping-cart"></i> Proceed to Cart
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 EventMaster. All rights reserved.</p>
+    </footer>
+
+    <script src="catering.js"></script>
+</body>
+</html>
